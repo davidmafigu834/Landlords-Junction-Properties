@@ -28,6 +28,7 @@ export default async function PropertyDetailPage({ params }: Props) {
               src={property.images[0] || "/logo.png"}
               alt={property.title}
               fill
+              unoptimized={property.images[0]?.startsWith("http")}
               className="object-cover"
               priority
               sizes="(max-width:1024px) 100vw, 60vw"
@@ -42,7 +43,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
               {property.images.slice(1).map((src) => (
                 <div key={src} className="relative aspect-[4/3] overflow-hidden bg-paper">
-                  <Image src={src} alt="" fill className="object-cover" sizes="200px" />
+                  <Image src={src} alt="" fill unoptimized={src.startsWith("http")} className="object-cover" sizes="200px" />
                 </div>
               ))}
             </div>
@@ -77,6 +78,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                     src={property.agent.image_url || "/logo.png"}
                     alt={property.agent.name}
                     fill
+                    unoptimized={property.agent.image_url?.startsWith("http")}
                     className="object-cover"
                   />
                 </div>

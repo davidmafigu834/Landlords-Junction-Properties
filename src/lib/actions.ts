@@ -9,6 +9,7 @@ import { slugify } from "@/lib/utils";
 import type { PropertyStatus, PropertyType } from "@/lib/data/types";
 import { seedAgents, seedProperties } from "@/lib/data/seed";
 import { forwardEnquiryToSegmiq, isSegmiqConfigured } from "@/lib/segmiq";
+import { loadLiveCatalogue } from "@/lib/catalogue";
 
 const enquirySchema = z.object({
   name: z.string().min(2),
@@ -26,6 +27,26 @@ async function resolveEnquiryRefs(propertyId?: string, agentId?: string) {
   let listingReference: string | null = null;
   let agentReference: string | null = null;
   let enrichedMessage = "";
+
+  if (isSegmiqConfigured()) {
+    const live = await loadLiveCatalogue();
+    const property = live?.properties.find(
+      (item) => item.id === propertyId || item.slug === propertyId,
+    );
+    const agent =
+      live?.agents.find((item) => item.id === agentId || item.slug === agentId) ??
+      property?.agent ??
+      live?.agents.find((item) => item.id === property?.agent_id);
+    if (property) {
+      listingReference = property.reference || property.slug;
+      enrichedMessage = `Listing: ${property.title} (${property.suburb}, ${property.city}) [${property.slug}]`;
+    }
+    if (agent?.phone) agentReference = agent.phone;
+    if (agent?.name) {
+      enrichedMessage = [enrichedMessage, `Agent: ${agent.name}`].filter(Boolean).join("\n");
+    }
+    return { listingReference, agentReference, enrichedMessage };
+  }
 
   if (isSupabaseConfigured()) {
     try {

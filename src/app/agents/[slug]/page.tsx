@@ -30,6 +30,7 @@ export default async function AgentProfilePage({ params }: Props) {
               alt={agent.name}
               fill
               className="object-cover"
+              unoptimized={Boolean(agent.image_url?.startsWith("http"))}
               sizes="(max-width:1024px) 100vw, 400px"
             />
           </div>

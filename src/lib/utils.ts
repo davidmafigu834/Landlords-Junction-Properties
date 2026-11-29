@@ -5,10 +5,11 @@ export function cn(...inputs: ClassValue[]) {
   return clsx(inputs);
 }
 
-export function formatPrice(price: number, currency = "USD", status?: string) {
+export function formatPrice(price: number | null, currency = "USD", status?: string) {
+  if (price == null || !Number.isFinite(price)) return "Price on request";
   const formatted = new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency,
+    currency: /^[A-Z]{3}$/.test(currency) ? currency : "USD",
     maximumFractionDigits: 0,
   }).format(price);
   if (status === "TO_LET") return `${formatted} / month`;

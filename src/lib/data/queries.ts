@@ -2,6 +2,8 @@ import { seedAgents, seedAreas, seedPosts, seedProperties } from "./seed";
 import type { Area, Post, Profile, Property, PropertyFilters } from "./types";
 import { isSupabaseConfigured } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
+import { isSegmiqConfigured } from "@/lib/segmiq";
+import { loadLiveCatalogue } from "@/lib/catalogue";
 
 function withAgents(properties: Property[], agents: Profile[] = seedAgents): Property[] {
   return properties.map((p) => ({
@@ -19,8 +21,8 @@ function filterProperties(list: Property[], filters: PropertyFilters = {}) {
     if (filters.suburb && !p.suburb.toLowerCase().includes(filters.suburb.toLowerCase()))
       return false;
     if (filters.beds && (p.beds ?? 0) < filters.beds) return false;
-    if (filters.minPrice && p.price < filters.minPrice) return false;
-    if (filters.maxPrice && p.price > filters.maxPrice) return false;
+    if (filters.minPrice && (p.price == null || p.price < filters.minPrice)) return false;
+    if (filters.maxPrice && (p.price == null || p.price > filters.maxPrice)) return false;
     if (filters.featured && !p.featured) return false;
     if (filters.onShow && !p.on_show) return false;
     if (filters.agentId && p.agent_id !== filters.agentId) return false;
@@ -34,6 +36,10 @@ function filterProperties(list: Property[], filters: PropertyFilters = {}) {
 }
 
 export async function getProperties(filters: PropertyFilters = {}): Promise<Property[]> {
+  if (isSegmiqConfigured()) {
+    const live = await loadLiveCatalogue();
+    return filterProperties(live?.properties ?? [], filters);
+  }
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
@@ -66,6 +72,10 @@ export async function getProperties(filters: PropertyFilters = {}): Promise<Prop
 }
 
 export async function getPropertyBySlug(slug: string): Promise<Property | null> {
+  if (isSegmiqConfigured()) {
+    const live = await loadLiveCatalogue();
+    return live?.properties.find((property) => property.slug === slug) ?? null;
+  }
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
@@ -84,6 +94,10 @@ export async function getPropertyBySlug(slug: string): Promise<Property | null> 
 }
 
 export async function getAgents(): Promise<Profile[]> {
+  if (isSegmiqConfigured()) {
+    const live = await loadLiveCatalogue();
+    return live?.agents ?? [];
+  }
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();
@@ -102,6 +116,10 @@ export async function getAgents(): Promise<Profile[]> {
 }
 
 export async function getAgentBySlug(slug: string): Promise<Profile | null> {
+  if (isSegmiqConfigured()) {
+    const live = await loadLiveCatalogue();
+    return live?.agents.find((agent) => agent.slug === slug) ?? null;
+  }
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createClient();

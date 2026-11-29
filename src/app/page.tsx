@@ -11,6 +11,7 @@ import { PropertyCard } from "@/components/property/PropertyCard";
 import { AreaCard } from "@/components/areas/AreaCard";
 import { NewsCard } from "@/components/news/NewsCard";
 import { getAreas, getPosts, getProperties } from "@/lib/data/queries";
+import { isSegmiqConfigured } from "@/lib/segmiq";
 
 export default async function HomePage() {
   const [saleProperties, rentalProperties, areas, posts, allProperties] = await Promise.all([
@@ -30,7 +31,7 @@ export default async function HomePage() {
 
       <SectionCarousel
         title="Properties For Sale"
-        eyebrow="Homes and investments"
+        eyebrow={isSegmiqConfigured() ? "Homes and investments" : "Sample stock"}
         href="/properties?status=FOR_SALE"
         hrefLabel="View all for sale"
         tone="navy"

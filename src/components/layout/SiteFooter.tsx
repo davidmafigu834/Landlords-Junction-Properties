@@ -170,7 +170,7 @@ export async function SiteFooter() {
               Terms of Service
             </Link>
             <Link href="/login" className="hover:text-white">
-              Agent Login
+              Manage
             </Link>
           </div>
           <p>

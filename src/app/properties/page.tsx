@@ -1,6 +1,7 @@
 import { PropertyCard } from "@/components/property/PropertyCard";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { getProperties } from "@/lib/data/queries";
+import { isSegmiqConfigured } from "@/lib/segmiq";
 import type { PropertyStatus, PropertyType } from "@/lib/data/types";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -58,7 +59,9 @@ export default async function PropertiesPage({
         <div className="section-pad container-site">
           <h1 className="display text-3xl sm:text-4xl md:text-5xl">Browse properties</h1>
           <p className="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">
-            Search listings for sale and to let across Zimbabwe.
+            {isSegmiqConfigured()
+              ? "Live stock approved in SegmiQ. Sold and let properties stay off this list."
+              : "These listings are sample stock. Live properties are approved in SegmiQ and appear here once the website key is connected."}
           </p>
           <div className="mt-6">
             <HeroSearch compact />

@@ -21,7 +21,7 @@ const links = [
 const mobileLinks = [
   ...links,
   { href: "/areas", label: "Areas" },
-  { href: "/login", label: "Agent Login" },
+  { href: "/login", label: "Manage" },
 ];
 
 function linkIsActive(pathname: string, href: string) {
@@ -64,7 +64,7 @@ export function SiteHeader() {
           </div>
           <Link href="/login" className="flex items-center gap-2 text-white/80 hover:text-orange">
             <UserRound size={13} />
-            Agent login
+            Manage
           </Link>
         </div>
       </div>

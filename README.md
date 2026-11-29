@@ -18,15 +18,15 @@ This repository is the company website and agent portal.
 - Read stewardship-minded market insights
 - Enquire about a property, get in touch, or request a market assessment
 
-**Agent & admin portal** (`/login`)
-- Agents sign in to add and update their listings
-- Admins manage agents and oversee published stock
+**Managed in SegmiQ** (`/login`)
+- Landlords Junction Admin runs the company: properties, team, inquiries, and website leads
+- Agency runs the organisation: plan, support access, and the agency relationship
 
 ## Tech stack
 
 - [Next.js](https://nextjs.org/) (App Router) + TypeScript + Tailwind CSS
 - [Supabase](https://supabase.com/) — database, authentication, and image storage
-- [SegmiQ](https://segmiq.com) — CRM lead intake for agents (optional)
+- [SegmiQ](https://segmiq.com) — Landlords Junction admin and agency management, plus website lead intake
 
 ## Getting started
 
@@ -43,20 +43,28 @@ Optional demo data: `node scripts/seed-supabase.mjs`
 
 Without Supabase credentials, the public site still runs on built-in demo listings.
 
-### SegmiQ (agent lead management)
+### SegmiQ (Landlords Junction admin and agency)
 
-1. In SegmiQ, open (or create) the Landlords Junction Properties client (`business_type = real_estate`).
-2. Add agents with phones that match LJP agent phones (used for assignment).
-3. Optionally set listing `external_reference` to the LJP property **slug**.
-4. In **Client Settings → Website Integration**, click **Generate key** and copy `sk_live_…`.
+The site does not keep its own admin. `/login` opens two SegmiQ desks:
+
+- **Landlords Junction Admin** — company manager (`/client/dashboard`)
+- **Agency** — platform operators, on the Landlords Junction organisation
+
+1. In SegmiQ, open the Landlords Junction Properties organisation (`business_type = real_estate`, `agency_managed`). The seed is `scripts/seed-landlords-junction.sql` in the SegmiQ repo. Manager: `admin@landlordsjunction.co.zw`.
+2. Add agents with phones that match the website agent profiles (used when an enquiry is assigned).
+3. Set each listing `external_reference` to the website property **slug**.
+4. In **Website Leads**, generate the website key (`sk_live_…`).
 5. Add to `.env.local`:
 
 ```
 SEGMIQ_API_URL=https://your-segmiq-host
+SEGMIQ_APP_URL=https://your-segmiq-host
 SEGMIQ_WEBSITE_API_KEY=sk_live_…
 ```
 
-Website forms then forward enquiries to SegmiQ while still saving to Supabase when configured.
+The public site reads approved SegmiQ listings from `GET /api/external-catalogue` when `SEGMIQ_API_URL` and `SEGMIQ_WEBSITE_API_KEY` are set. Until then the pages show sample stock. Sold and let properties stay in SegmiQ.
+
+`/login` then signs each desk into SegmiQ. Website forms still forward enquiries there.
 
 ## Project layout
 

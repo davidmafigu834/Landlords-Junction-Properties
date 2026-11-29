@@ -31,7 +31,7 @@ export type Property = {
   description: string;
   status: PropertyStatus;
   type: PropertyType;
-  price: number;
+  price: number | null;
   currency: string;
   beds: number | null;
   baths: number | null;
@@ -46,6 +46,8 @@ export type Property = {
   created_at: string;
   updated_at: string;
   agent?: Profile;
+  /** SegmiQ external_reference, when the public slug is different. */
+  reference?: string | null;
 };
 
 export type Area = {

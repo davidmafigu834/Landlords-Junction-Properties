@@ -1,61 +1,79 @@
-"use client";
+import { managementDesks } from "@/lib/management";
+import { Building2, Shield } from "lucide-react";
+import type { Metadata } from "next";
 
-import { signIn } from "@/lib/actions";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+export const metadata: Metadata = {
+  title: "Manage",
+  description:
+    "Landlords Junction Properties is managed in SegmiQ by the Landlords Junction admin and the agency.",
+};
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+const icons = {
+  admin: Building2,
+  agency: Shield,
+} as const;
+
+export default function ManagePage() {
+  const { configured, desks } = managementDesks();
 
   return (
-    <div className="section-pad flex min-h-[70vh] items-center justify-center py-16">
-      <div className="w-full max-w-md border border-line bg-white p-8 shadow-sm">
-        <div className="mb-6">
-          <div className="mb-4 w-fit bg-transparent">
-            <Image
-              src="/logo.png"
-              alt="Landlords Junction Properties"
-              width={220}
-              height={132}
-              className="h-auto w-44 object-contain"
-            />
-          </div>
-          <p className="display text-xl text-ink">Agent Login</p>
-          <p className="text-sm text-muted">Landlords Junction portal</p>
-        </div>
-        <form
-          className="space-y-3"
-          action={(fd) => {
-            startTransition(async () => {
-              const result = await signIn(fd);
-              if (!result.ok) {
-                setError(result.message);
-                return;
-              }
-              router.push("/dashboard");
-              router.refresh();
-            });
-          }}
-        >
-          <input className="input" name="email" type="email" placeholder="Email" required />
-          <input
-            className="input"
-            name="password"
-            type="password"
-            placeholder="Password"
-            required
-          />
-          {error && <p className="text-sm text-orange">{error}</p>}
-          <button type="submit" className="btn-primary w-full" disabled={pending}>
-            {pending ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-        <p className="mt-4 text-xs text-muted">
-          Accounts are created by administrators. Public signup is disabled.
+    <div className="bg-paper">
+      <div className="section-pad container-site py-16 md:py-20">
+        <p className="text-xs font-semibold tracking-[0.18em] text-orange uppercase">
+          Managed by SegmiQ
         </p>
+        <h1 className="display mt-3 max-w-2xl text-4xl text-ink md:text-5xl">
+          Landlords Junction
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg text-muted">
+          This website is the public face of the company. The platform is managed in SegmiQ, by
+          the Landlords Junction admin and the agency. Each desk opens only for that SegmiQ
+          account.
+        </p>
+
+        <div className="mt-10 grid gap-5 lg:grid-cols-2">
+          {desks.map((desk) => {
+            const Icon = icons[desk.id];
+            return (
+              <section key={desk.id} className="flex flex-col border border-line bg-white p-7">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-11 w-11 items-center justify-center bg-navy text-white">
+                    <Icon size={18} />
+                  </span>
+                  <div>
+                    <h2 className="display text-2xl text-ink">{desk.title}</h2>
+                    <p className="text-xs tracking-[0.14em] text-muted uppercase">{desk.role}</p>
+                  </div>
+                </div>
+                <p className="mt-5 text-muted">{desk.summary}</p>
+                <ul className="mt-4 space-y-2 text-sm text-ink">
+                  {desk.responsibilities.map((item) => (
+                    <li key={item} className="flex gap-2">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-orange" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                {desk.href ? (
+                  <a href={desk.href} className="btn-primary mt-8 w-full sm:w-fit">
+                    Open {desk.title}
+                  </a>
+                ) : (
+                  <p className="mt-8 text-sm text-muted">
+                    Set SEGMIQ_APP_URL or SEGMIQ_API_URL to open this desk.
+                  </p>
+                )}
+              </section>
+            );
+          })}
+        </div>
+
+        {!configured && (
+          <p className="mt-6 max-w-2xl text-sm text-muted">
+            SegmiQ is not connected yet. Add the SegmiQ address to the site environment, then
+            these desks sign in there.
+          </p>
+        )}
       </div>
     </div>
   );

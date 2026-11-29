@@ -59,7 +59,7 @@ export function PropertyForm({ property }: { property?: Property }) {
           name="price"
           type="number"
           placeholder="Price (USD)"
-          defaultValue={property?.price}
+          defaultValue={property?.price ?? undefined}
           required
         />
         <input

@@ -11,6 +11,7 @@ export function AgentCard({ agent }: { agent: Profile }) {
           alt={agent.name}
           fill
           className="object-cover"
+          unoptimized={Boolean(agent.image_url?.startsWith("http"))}
           sizes="(max-width:768px) 78vw, 240px"
         />
       </div>

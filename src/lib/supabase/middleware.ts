@@ -26,21 +26,13 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  await supabase.auth.getUser();
 
-  if (request.nextUrl.pathname.startsWith("/dashboard") && !user) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (request.nextUrl.pathname === "/login" && user) {
-    const dash = request.nextUrl.clone();
-    dash.pathname = "/dashboard";
-    return NextResponse.redirect(dash);
+  if (request.nextUrl.pathname.startsWith("/dashboard")) {
+    const manage = request.nextUrl.clone();
+    manage.pathname = "/login";
+    manage.search = "";
+    return NextResponse.redirect(manage);
   }
 
   return supabaseResponse;

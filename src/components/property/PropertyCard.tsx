@@ -21,10 +21,11 @@ export function PropertyCard({
       className="group block min-w-0 w-full shrink-0 basis-[85%] overflow-hidden rounded-md bg-white shadow-[0_10px_30px_rgba(4,24,48,0.12)] transition duration-300 hover:-translate-y-1 sm:basis-[calc(50%-0.75rem)] md:basis-[calc(45%-0.75rem)] lg:basis-[calc(25%-1.125rem)]"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-paper">
-        <Image
+          <Image
           src={property.images[0] || "/logo.png"}
           alt={property.title}
           fill
+          unoptimized={Boolean(property.images[0]?.startsWith("http"))}
           className="object-cover transition duration-700 group-hover:scale-105"
           sizes="(max-width:768px) 85vw, (max-width:1024px) 45vw, 25vw"
         />
