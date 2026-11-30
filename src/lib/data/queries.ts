@@ -3,7 +3,7 @@ import type { Area, Post, Profile, Property, PropertyFilters } from "./types";
 import { isSupabaseConfigured } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 import { isSegmiqConfigured } from "@/lib/segmiq";
-import { loadLiveCatalogue } from "@/lib/catalogue";
+import { loadLiveCatalogue, type MarketingAgent } from "@/lib/catalogue";
 import { listingLocale } from "@/lib/listing-presentation";
 
 function withAgents(properties: Property[], agents: Profile[] = seedAgents): Property[] {
@@ -71,6 +71,13 @@ export async function getProperties(filters: PropertyFilters = {}): Promise<Prop
     }
   }
   return withAgents(filterProperties(seedProperties, filters));
+}
+
+export async function getMarketingAgent(handle: string): Promise<MarketingAgent | null> {
+  if (!isSegmiqConfigured()) return null;
+  const live = await loadLiveCatalogue();
+  const key = handle.trim().toLowerCase();
+  return live?.agentLinks.find((agent) => agent.handle === key) ?? null;
 }
 
 export async function getPropertyBySlug(slug: string): Promise<Property | null> {

@@ -133,7 +133,7 @@ export async function SiteFooter() {
             </li>
             <li>
               <Link href="/contact" className="hover:text-orange">
-                Speak with an adviser
+                Speak with an agent
               </Link>
             </li>
           </ul>

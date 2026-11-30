@@ -9,6 +9,8 @@ type CatalogueAgent = {
   phone: string | null;
   role: string;
   image_url: string | null;
+  handle?: string | null;
+  whatsapp?: string | null;
 };
 
 type CatalogueListing = {
@@ -40,17 +42,36 @@ type CataloguePayload = {
   agents?: CatalogueAgent[];
 };
 
+export type MarketingAgent = {
+  id: string;
+  handle: string;
+  name: string;
+  title: string;
+  phone: string | null;
+  whatsapp: string | null;
+  image_url: string | null;
+};
+
 export type LiveCatalogue = {
   currency: string;
   properties: Property[];
   agents: Profile[];
+  agentLinks: MarketingAgent[];
 };
 
-async function fetchCatalogue(url: string, apiKey: string) {
+async function fetchCatalogue(url: string, apiKey: string, init?: RequestInit) {
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    Accept: "application/json",
+    ...(init?.headers instanceof Headers
+      ? Object.fromEntries(init.headers.entries())
+      : (init?.headers as Record<string, string> | undefined)),
+  };
   let current = url;
-  for (let hop = 0; hop < 3; hop += 1) {
+  for (let hop = 0; hop < 4; hop += 1) {
     const res = await fetch(current, {
-      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
+      ...init,
+      headers,
       cache: "no-store",
       redirect: "manual",
     });
@@ -59,11 +80,30 @@ async function fetchCatalogue(url: string, apiKey: string) {
     if (!location) return res;
     current = new URL(location, current).toString();
   }
-  return fetch(current, {
-    headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
-    cache: "no-store",
-    redirect: "manual",
-  });
+  return fetch(current, { ...init, headers, cache: "no-store", redirect: "manual" });
+}
+
+export async function recordCatalogueVisit(
+  slug: string,
+  handle: string,
+  channel: string | null,
+  forwarded: { userAgent: string | null; referrer: string | null },
+) {
+  if (!isSegmiqConfigured()) return;
+  const origin = process.env.SEGMIQ_API_URL!.trim().replace(/\/$/, "");
+  const apiKey = process.env.SEGMIQ_WEBSITE_API_KEY!.trim();
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (forwarded.userAgent) headers["user-agent"] = forwarded.userAgent;
+  if (forwarded.referrer) headers.referer = forwarded.referrer;
+  try {
+    await fetchCatalogue(`${origin}/api/external-catalogue/visit`, apiKey, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ slug, handle, channel }),
+    });
+  } catch (err) {
+    console.error("[segmiq] visit was not recorded", err);
+  }
 }
 
 export const loadLiveCatalogue = cache(async (): Promise<LiveCatalogue | null> => {
@@ -76,12 +116,12 @@ export const loadLiveCatalogue = cache(async (): Promise<LiveCatalogue | null> =
     const json = (await res.json().catch(() => null)) as CataloguePayload | null;
     if (!res.ok || !json?.ok) {
       console.error("[segmiq] catalogue unavailable", res.status, json);
-      return { currency: "USD", properties: [], agents: [] };
+      return { currency: "USD", properties: [], agents: [], agentLinks: [] };
     }
     return mapCatalogue(json);
   } catch (err) {
     console.error("[segmiq] catalogue request failed", err);
-    return { currency: "USD", properties: [], agents: [] };
+    return { currency: "USD", properties: [], agents: [], agentLinks: [] };
   }
 });
 
@@ -123,7 +163,27 @@ function mapCatalogue(payload: CataloguePayload): LiveCatalogue {
     } satisfies Property & { reference: string | null };
   });
 
-  return { currency, properties, agents };
+  return { currency, properties, agents, agentLinks: marketingAgents(payload.agents ?? []) };
+}
+
+const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function marketingAgents(rows: CatalogueAgent[]): MarketingAgent[] {
+  return rows.flatMap((row) => {
+    const handle = (row.handle ?? "").trim().toLowerCase();
+    if (!HANDLE.test(handle)) return [];
+    return [
+      {
+        id: row.id,
+        handle,
+        name: row.name,
+        title: row.role === "manager" ? "Manager" : "Property agent",
+        phone: row.phone,
+        whatsapp: row.whatsapp ?? null,
+        image_url: row.image_url,
+      },
+    ];
+  });
 }
 
 function agentProfiles(rows: CatalogueAgent[]): Profile[] {

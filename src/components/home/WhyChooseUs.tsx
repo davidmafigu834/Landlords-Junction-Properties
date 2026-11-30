@@ -17,7 +17,7 @@ export function WhyChooseUs() {
             List your property <ArrowRight size={14} />
           </Link>
           <Link href="/agents" className="btn-ghost-light">
-            Meet our advisers
+            Meet our agents
           </Link>
         </div>
       </div>

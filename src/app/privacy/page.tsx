@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-ink">How we use information</h2>
           <p className="mt-2">
-            We use this information to respond, keep appropriate records, assign an adviser, and
+            We use this information to respond, keep appropriate records, assign an agent, and
             manage the requested property service. We do not sell personal information.
           </p>
         </section>

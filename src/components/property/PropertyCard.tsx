@@ -16,10 +16,12 @@ export function PropertyCard({
   property,
   badge,
   showBadge = true,
+  href,
 }: {
   property: Property;
   badge?: string;
   showBadge?: boolean;
+  href?: string;
 }) {
   const headline = listingHeadline(property);
   const place = listingPlace(property);
@@ -30,7 +32,7 @@ export function PropertyCard({
 
   return (
     <Link
-      href={`/properties/${property.slug}`}
+      href={href ?? `/properties/${property.slug}`}
       className="group flex h-full min-w-0 w-full shrink-0 basis-full flex-col overflow-hidden rounded-md bg-white shadow-[0_10px_30px_rgba(4,24,48,0.12)] transition duration-300 hover:-translate-y-1 sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(33.333%-1rem)]"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-paper">

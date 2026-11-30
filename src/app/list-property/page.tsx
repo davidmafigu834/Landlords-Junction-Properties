@@ -29,7 +29,7 @@ export default function ListPropertyPage() {
             <div className="flex gap-3">
               <FileText className="mt-0.5 shrink-0 text-orange" size={20} />
               <p>
-                An adviser reviews your property information, ownership status, and listing goals.
+                An agent reviews your property information, ownership status, and listing goals.
               </p>
             </div>
             <div className="flex gap-3">
