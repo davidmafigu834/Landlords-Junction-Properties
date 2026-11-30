@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/server";
 import { isSegmiqConfigured } from "@/lib/segmiq";
 import { loadLiveCatalogue } from "@/lib/catalogue";
+import { listingLocale } from "@/lib/listing-presentation";
 
 function withAgents(properties: Property[], agents: Profile[] = seedAgents): Property[] {
   return properties.map((p) => ({
@@ -17,8 +18,9 @@ function filterProperties(list: Property[], filters: PropertyFilters = {}) {
     if (!p.published && !filters.agentId) return false;
     if (filters.status && filters.status !== "ALL" && p.status !== filters.status) return false;
     if (filters.type && filters.type !== "ALL" && p.type !== filters.type) return false;
-    if (filters.city && p.city.toLowerCase() !== filters.city.toLowerCase()) return false;
-    if (filters.suburb && !p.suburb.toLowerCase().includes(filters.suburb.toLowerCase()))
+    const place = listingLocale(p);
+    if (filters.city && place.city.toLowerCase() !== filters.city.toLowerCase()) return false;
+    if (filters.suburb && !place.suburb.toLowerCase().includes(filters.suburb.toLowerCase()))
       return false;
     if (filters.beds && (p.beds ?? 0) < filters.beds) return false;
     if (filters.minPrice && (p.price == null || p.price < filters.minPrice)) return false;

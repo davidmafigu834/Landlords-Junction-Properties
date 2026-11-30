@@ -72,18 +72,28 @@ export default async function PropertiesPage({
       <div className="section-pad container-site py-8 sm:py-10">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p className="text-sm text-muted">
-            {properties.length} propert{properties.length === 1 ? "y" : "ies"} found
+            {properties.length} {properties.length === 1 ? "property" : "properties"}
           </p>
-          <div className="flex flex-wrap gap-3 text-xs font-semibold tracking-wider uppercase">
-            <Link href="/properties?status=FOR_SALE" className="link-accent">
-              For Sale
-            </Link>
-            <Link href="/properties?status=TO_LET" className="link-accent">
-              To Let
-            </Link>
-            <Link href="/properties?onShow=1" className="link-accent">
-              On Show
-            </Link>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold tracking-wider uppercase">
+            {[
+              { href: "/properties", label: "All", active: status === "ALL" && !onShow },
+              { href: "/properties?status=FOR_SALE", label: "For sale", active: status === "FOR_SALE" && !onShow },
+              { href: "/properties?status=TO_LET", label: "To let", active: status === "TO_LET" },
+              { href: "/properties?onShow=1", label: "On show", active: onShow },
+            ].map((filter) => (
+              <Link
+                key={filter.href}
+                href={filter.href}
+                className={
+                  filter.active
+                    ? "rounded-md bg-navy px-3 py-2 text-white"
+                    : "rounded-md border border-line bg-white px-3 py-2 text-navy hover:border-orange hover:text-orange"
+                }
+                aria-current={filter.active ? "page" : undefined}
+              >
+                {filter.label}
+              </Link>
+            ))}
           </div>
         </div>
 

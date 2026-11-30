@@ -1,6 +1,18 @@
 import { LeadForm } from "@/components/forms/LeadForm";
+import { PropertyGallery } from "@/components/property/PropertyGallery";
 import { getPropertyBySlug } from "@/lib/data/queries";
-import { formatPrice, formatSpecs } from "@/lib/utils";
+import {
+  listingCopy,
+  listingFacts,
+  listingHeadline,
+  listingKind,
+  listingPlace,
+  listingStartsFrom,
+  listingStatusLabel,
+} from "@/lib/listing-presentation";
+import { formatPrice } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
+import { Bath, BedDouble, MapPin, Ruler } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,10 +20,16 @@ import type { Metadata } from "next";
 
 type Props = { params: Promise<{ slug: string }> };
 
+const FACT_ICONS: Record<string, typeof Ruler> = {
+  Bedrooms: BedDouble,
+  Bathrooms: Bath,
+  Land: Ruler,
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const property = await getPropertyBySlug(slug);
-  return { title: property?.title ?? "Property" };
+  return { title: property ? listingHeadline(property) : "Property" };
 }
 
 export default async function PropertyDetailPage({ params }: Props) {
@@ -19,97 +37,128 @@ export default async function PropertyDetailPage({ params }: Props) {
   const property = await getPropertyBySlug(slug);
   if (!property) notFound();
 
+  const headline = listingHeadline(property);
+  const place = listingPlace(property);
+  const status = listingStatusLabel(property);
+  const kind = listingKind(property);
+  const facts = listingFacts(property).filter((fact) => fact.label !== "Type");
+  const copy = listingCopy(property);
+  const paragraphs = copy.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean);
+  const price = formatPrice(property.price, property.currency, property.status);
+  const from = listingStartsFrom(property);
+
   return (
-    <div className="section-pad container-site py-8 sm:py-10 md:py-14">
-      <div className="grid gap-8 sm:gap-10 lg:grid-cols-[1.4fr_0.8fr]">
-        <div className="min-w-0">
-          <div className="relative aspect-[16/10] overflow-hidden bg-paper">
-            <Image
-              src={property.images[0] || "/logo.png"}
-              alt={property.title}
-              fill
-              unoptimized={property.images[0]?.startsWith("http")}
-              className="object-cover"
-              priority
-              sizes="(max-width:1024px) 100vw, 60vw"
-            />
-            {(property.featured || property.on_show) && (
-              <span className="badge absolute top-4 left-4">
-                {property.on_show ? "On Show" : "Featured"}
+    <div className="bg-paper">
+      <div className="section-pad container-site py-6 md:py-10">
+        <Link
+          href="/properties"
+          className="text-xs font-semibold tracking-[0.16em] text-navy uppercase hover:text-orange"
+        >
+          All properties
+        </Link>
+
+        <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_22rem] lg:items-start lg:gap-x-8 lg:gap-y-6">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+            <PropertyGallery images={property.images} title={headline} />
+          </div>
+
+          <section className="min-w-0 rounded-md bg-white p-5 shadow-[0_10px_30px_rgba(4,24,48,0.08)] sm:p-7 lg:col-start-1 lg:row-start-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="badge">{status}</span>
+              <span className="inline-block rounded bg-orange px-2 py-1 text-[0.7rem] font-bold tracking-wider text-white uppercase">
+                {kind}
               </span>
+            </div>
+            <h1 className="display mt-4 text-3xl text-navy sm:text-4xl md:text-5xl">{headline}</h1>
+            <p className="mt-3 flex items-center gap-1.5 text-base text-muted">
+              <MapPin size={16} className="shrink-0 text-orange" aria-hidden />
+              {place}
+            </p>
+            <div className="mt-5 border-y border-line py-4">
+              {from && (
+                <p className="text-xs font-semibold tracking-[0.16em] text-orange uppercase">From</p>
+              )}
+              <p className="text-3xl font-semibold text-navy">{price}</p>
+            </div>
+            {facts.length > 0 && (
+              <dl className="mt-4 flex flex-wrap gap-3">
+                {facts.map((fact) => {
+                  const Icon = FACT_ICONS[fact.label];
+                  return (
+                    <div key={fact.label} className="min-w-[8.5rem] flex-1 rounded-md bg-paper px-4 py-3">
+                      <dt className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">
+                        {Icon && <Icon size={13} className="text-orange" aria-hidden />}
+                        {fact.label}
+                      </dt>
+                      <dd className="mt-1 font-semibold text-navy">{fact.value}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
             )}
-          </div>
-          {property.images.length > 1 && (
-            <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
-              {property.images.slice(1).map((src) => (
-                <div key={src} className="relative aspect-[4/3] overflow-hidden bg-paper">
-                  <Image src={src} alt="" fill unoptimized={src.startsWith("http")} className="object-cover" sizes="200px" />
-                </div>
-              ))}
-            </div>
-          )}
+          </section>
 
-          <div className="mt-8">
-            <p className="text-2xl font-semibold text-ink sm:text-3xl">
-              {formatPrice(property.price, property.currency, property.status)}
-            </p>
-            <p className="mt-2 font-medium text-ink">{formatSpecs(property)}</p>
-            <h1 className="display mt-3 text-2xl break-words text-ink sm:text-3xl md:text-4xl">
-              {property.title}
-            </h1>
-            <p className="mt-2 text-muted">
-              {property.suburb}, {property.city}
-            </p>
-            <div className="mt-8 space-y-4 text-sm leading-relaxed text-muted whitespace-pre-line sm:text-base">
-              {property.description}
-            </div>
-          </div>
-        </div>
-
-        <aside className="min-w-0 space-y-6 sm:space-y-8 lg:sticky lg:top-24 lg:self-start">
-          {property.agent && (
-            <div className="border border-line p-5 sm:p-6">
-              <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">
-                Listed by
-              </p>
-              <div className="mt-4 flex items-center gap-4">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden bg-paper sm:h-16 sm:w-16">
-                  <Image
-                    src={property.agent.image_url || "/logo.png"}
-                    alt={property.agent.name}
-                    fill
-                    unoptimized={property.agent.image_url?.startsWith("http")}
-                    className="object-cover"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-semibold text-ink">{property.agent.name}</p>
-                  <p className="text-sm text-muted">{property.agent.title}</p>
-                  {property.agent.phone && (
-                    <a href={`tel:${property.agent.phone}`} className="link-accent text-sm break-all">
-                      {property.agent.phone}
-                    </a>
-                  )}
+          <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:row-span-3">
+            {property.agent && (
+              <div className="rounded-md bg-white p-5 shadow-[0_10px_30px_rgba(4,24,48,0.08)]">
+                <p className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Listed by</p>
+                <div className="mt-4 flex items-center gap-4">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-paper">
+                    <Image
+                      src={property.agent.image_url || "/logo.png"}
+                      alt=""
+                      fill
+                      unoptimized={property.agent.image_url?.startsWith("http")}
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-navy">{property.agent.name}</p>
+                    <p className="text-sm text-muted">{property.agent.title}</p>
+                    {property.agent.phone && (
+                      <a href={`tel:${property.agent.phone}`} className="link-accent text-sm">
+                        {property.agent.phone}
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
-              <Link
-                href={`/agents/${property.agent.slug}`}
-                className="link-accent mt-4 inline-block text-xs font-semibold tracking-wider uppercase"
-              >
-                View profile
-              </Link>
-            </div>
-          )}
+            )}
 
-          <div className="bg-paper p-5 sm:p-6">
-            <LeadForm
-              type="PROPERTY"
-              propertyId={property.id}
-              agentId={property.agent_id}
-              title="Enquire about this property"
-            />
-          </div>
-        </aside>
+            <div className="rounded-md bg-white p-5 shadow-[0_10px_30px_rgba(4,24,48,0.08)] sm:p-6">
+              <LeadForm
+                type="PROPERTY"
+                propertyId={property.id}
+                agentId={property.agent_id || undefined}
+                title="Enquire"
+                submitLabel="Send enquiry"
+              />
+            </div>
+
+            <p className="px-1 text-sm text-muted">
+              Or call the office on{" "}
+              <a href={`tel:${BRAND.phoneHref}`} className="link-accent font-semibold">
+                {BRAND.phone}
+              </a>
+              .
+            </p>
+          </aside>
+
+          <section className="order-last min-w-0 rounded-md bg-white p-5 shadow-[0_10px_30px_rgba(4,24,48,0.08)] sm:p-7 lg:order-none lg:col-start-1 lg:row-start-3">
+            <h2 className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">About this property</h2>
+            {paragraphs.length > 0 ? (
+              <div className="mt-4 max-w-3xl space-y-4 text-sm leading-relaxed text-ink sm:text-base">
+                {paragraphs.map((paragraph) => (
+                  <p key={paragraph} className="whitespace-pre-line">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-muted">A written description has not been added for this property yet.</p>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

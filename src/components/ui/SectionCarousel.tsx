@@ -48,18 +48,17 @@ export function SectionCarousel({
   return (
     <section className={`section-pad py-12 sm:py-16 md:py-20 ${tone === "navy" ? "bg-navy text-white" : "bg-white"}`}>
       <div className="container-site">
-        <div className={`mb-6 flex flex-col gap-4 border-b pb-4 sm:mb-8 sm:flex-row sm:flex-wrap sm:items-end ${tone === "navy" ? "border-white/15" : "border-line"}`}>
-          <div>
+        <div className={`mb-6 flex flex-col gap-5 border-b pb-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between ${tone === "navy" ? "border-white/15" : "border-line"}`}>
+          <div className="min-w-0">
             {eyebrow && (
-              <p className="mb-1 text-[0.7rem] font-semibold tracking-[0.18em] text-orange uppercase">
+              <p className="mb-2 text-[0.7rem] font-semibold tracking-[0.18em] text-orange uppercase">
                 {eyebrow}
               </p>
             )}
-            <h2 className={`display text-2xl sm:text-3xl md:text-4xl ${tone === "navy" ? "text-white" : "text-ink"}`}>{title}</h2>
+            <h2 className={`display text-3xl sm:text-4xl ${tone === "navy" ? "text-white" : "text-ink"}`}>{title}</h2>
           </div>
-          <div className={`mx-4 hidden h-px flex-1 md:block ${tone === "navy" ? "bg-white/15" : "bg-line"}`} />
-          <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:ml-auto sm:w-auto sm:justify-end sm:gap-4">
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <div className="flex flex-wrap items-center gap-3">
               {links?.map((l) => (
                 <Link
                   key={l.href}
@@ -70,7 +69,7 @@ export function SectionCarousel({
                 </Link>
               ))}
               {href && (
-                <Link href={href} className={`text-xs font-semibold tracking-wider uppercase ${tone === "navy" ? "text-white hover:text-orange" : "link-accent"}`}>
+                <Link href={href} className="btn-orange px-4 text-xs">
                   {hrefLabel}
                 </Link>
               )}
