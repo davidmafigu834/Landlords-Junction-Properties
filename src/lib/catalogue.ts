@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { slugify } from "@/lib/utils";
-import type { Profile, Property, PropertyType } from "@/lib/data/types";
+import type { Profile, Property, PropertyStatus, PropertyType } from "@/lib/data/types";
 import { isSegmiqConfigured } from "@/lib/segmiq";
 
 type CatalogueAgent = {
@@ -125,12 +125,18 @@ export const loadLiveCatalogue = cache(async (): Promise<LiveCatalogue | null> =
   }
 });
 
+function websiteStatus(listing: CatalogueListing): PropertyStatus {
+  if (listing.availability === "sold") return "SOLD";
+  if (listing.availability === "let" || listing.availability === "rented") return "LET";
+  return listing.transaction === "rental" ? "TO_LET" : "FOR_SALE";
+}
+
 function mapCatalogue(payload: CataloguePayload): LiveCatalogue {
   const currency = payload.currency && /^[A-Z]{3}$/.test(payload.currency) ? payload.currency : "USD";
   const agents = agentProfiles(payload.agents ?? []);
   const byId = new Map(agents.map((agent) => [agent.id, agent]));
   const properties = (payload.listings ?? []).map((listing) => {
-    const status = listing.transaction === "rental" ? "TO_LET" : "FOR_SALE";
+    const status = websiteStatus(listing);
     const images = [
       ...listing.photo_indexes.map(
         (index) => `/api/catalogue-photo/${encodeURIComponent(listing.slug)}/${index}`,

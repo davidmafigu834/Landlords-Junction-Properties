@@ -1,5 +1,5 @@
 export type UserRole = "ADMIN" | "AGENT";
-export type PropertyStatus = "FOR_SALE" | "TO_LET";
+export type PropertyStatus = "FOR_SALE" | "TO_LET" | "SOLD" | "LET";
 export type PropertyType =
   | "HOUSE"
   | "APARTMENT"

@@ -60,7 +60,7 @@ export default async function PropertiesPage({
           <h1 className="display text-3xl sm:text-4xl md:text-5xl">Browse properties</h1>
           <p className="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">
             {isSegmiqConfigured()
-              ? "Live stock approved in SegmiQ. Sold and let properties stay off this list."
+              ? "Live stock approved in SegmiQ. Sold and let properties stay on this list with that status, and leave For sale and To let."
               : "These listings are sample stock. Live properties are approved in SegmiQ and appear here once the website key is connected."}
           </p>
           <div className="mt-6">

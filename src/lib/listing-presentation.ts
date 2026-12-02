@@ -28,7 +28,10 @@ const KIND: Record<PropertyType, string> = {
 };
 
 export function listingStatusLabel(property: Property) {
-  return property.status === "TO_LET" ? "To let" : "For sale";
+  if (property.status === "SOLD") return "Sold";
+  if (property.status === "LET") return "Let";
+  if (property.status === "TO_LET") return "To let";
+  return "For sale";
 }
 
 export function listingKind(property: Property) {
